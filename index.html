@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karnaugh Maps – Year 13 Pre-learning | CIE 9618</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;}
+body{margin:0;padding:0;background:#f5f5f5;font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;}
+
+.opt{display:block;font-family:'Lato',sans-serif;font-size:14pt;padding:11px 18px;border:2px solid #d0d0d0;border-radius:6px;background:#ffffff;color:#333333;cursor:pointer;margin-bottom:10px;line-height:1.4;user-select:none;-webkit-user-select:none;transition:background 0.12s,border-color 0.12s;}
+.opt:hover{background:#e3f2fd;border-color:#007BA6;}
+.opt.selected{background:#e3f2fd;border-color:#007BA6;font-weight:700;}
+.opt.correct{background:#e8f5e9!important;border-color:#388e3c!important;color:#1b5e20!important;font-weight:700;pointer-events:none;cursor:default;}
+.opt.wrong{background:#ffebee!important;border-color:#C62828!important;color:#7f0000!important;pointer-events:none;cursor:default;}
+.opt.reveal{background:#e8f5e9!important;border-color:#388e3c!important;color:#1b5e20!important;font-weight:700;pointer-events:none;cursor:default;}
+.opt.locked{pointer-events:none;cursor:default;}
+
+.wopt{display:inline-block;font-family:'Courier New',Courier,monospace;font-size:13pt;font-weight:700;padding:8px 18px;border:2px solid #d0d0d0;border-radius:6px;background:#ffffff;color:#333333;cursor:pointer;margin:4px 6px 4px 0;line-height:1.4;user-select:none;-webkit-user-select:none;transition:background 0.12s,border-color 0.12s;}
+.wopt:hover{background:#e3f2fd;border-color:#007BA6;}
+.wopt.selected{background:#e3f2fd;border-color:#007BA6;color:#007BA6;}
+.wopt.correct{background:#e8f5e9!important;border-color:#388e3c!important;color:#1b5e20!important;pointer-events:none;}
+.wopt.wrong{background:#ffebee!important;border-color:#C62828!important;color:#7f0000!important;pointer-events:none;}
+.wopt.reveal{background:#e8f5e9!important;border-color:#388e3c!important;color:#1b5e20!important;pointer-events:none;}
+.wopt.locked{pointer-events:none;}
+
+.fb{display:none;font-family:'Lato',sans-serif;font-size:14pt;line-height:1.65;padding:14px 18px;border-radius:6px;margin-top:14px;}
+.fb-ok{background:#e8f5e9;color:#1b5e20;border:1px solid #81c784;}
+.fb-bad{background:#ffebee;color:#7f0000;border:1px solid #ef9a9a;}
+
+.tf-row{display:flex;align-items:flex-start;gap:14px;margin-bottom:10px;padding:12px 16px;background:#fff;border:1px solid #d0d0d0;border-radius:6px;}
+.tf-stmt{flex:1;font-family:'Lato',sans-serif;font-size:14pt;color:#333;line-height:1.5;}
+.tf-btns{display:flex;gap:8px;flex-shrink:0;margin-top:2px;}
+.tf-btn{font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;padding:7px 18px;border:2px solid #d0d0d0;border-radius:6px;background:#fff;color:#333;cursor:pointer;}
+.tf-btn:hover{background:#e3f2fd;border-color:#007BA6;}
+.tf-btn.ok{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;pointer-events:none;}
+.tf-btn.bad{background:#ffebee;border-color:#C62828;color:#7f0000;pointer-events:none;}
+.tf-btn.show{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;pointer-events:none;}
+.tf-row.done .tf-btn{pointer-events:none;}
+.tf-row{flex-wrap:wrap;}
+.tf-row > div:not(.tf-stmt):not(.tf-btns){flex-basis:100%;}
+
+.match-row{display:grid;grid-template-columns:200px 1fr;gap:8px;margin-bottom:8px;align-items:center;}
+.match-term{font-family:'Courier New',monospace;font-size:13pt;font-weight:700;padding:9px 12px;background:#1e1e2e;border-radius:6px;color:#a6e3a1;text-align:center;line-height:1.4;}
+.match-sel{font-family:'Lato',sans-serif;font-size:13pt;padding:9px 12px;border:2px solid #d0d0d0;border-radius:6px;background:#fff;color:#333;width:100%;cursor:pointer;}
+.match-sel:focus{outline:none;border-color:#007BA6;}
+.match-row.ok .match-sel{background:#e8f5e9;border-color:#388e3c;color:#1b5e20;}
+.match-row.bad .match-sel{background:#ffebee;border-color:#C62828;color:#7f0000;}
+.match-btn{display:inline-block;font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;padding:8px 22px;border:2px solid #007BA6;border-radius:6px;background:#007BA6;color:#fff;cursor:pointer;margin-top:12px;}
+.match-btn:hover{background:#005f80;}
+.match-btn:disabled{background:#b3d4e8;border-color:#b3d4e8;cursor:default;}
+.match-result{display:none;font-family:'Lato',sans-serif;font-size:14pt;line-height:1.65;padding:14px 18px;border-radius:6px;margin-top:12px;}
+
+.drag-bank{display:flex;flex-wrap:wrap;gap:8px;padding:14px;background:#f0f8ff;border:2px dashed #b3d4e8;border-radius:6px;min-height:52px;margin-bottom:12px;}
+.drag-chip{font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;padding:7px 16px;border:2px solid #007BA6;border-radius:6px;background:#e3f2fd;color:#007BA6;cursor:grab;white-space:nowrap;user-select:none;-webkit-user-select:none;}
+.drag-chip:active{cursor:grabbing;opacity:0.7;}
+.drag-chip.locked{cursor:default;pointer-events:none;opacity:0.75;}
+.drop-zone{display:inline-flex;align-items:center;justify-content:center;min-width:130px;padding:4px 8px;border-bottom:3px solid #007BA6;background:#fafafa;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;vertical-align:middle;text-align:center;min-height:28px;}
+.drop-zone.drag-over{background:#e3f2fd;border-bottom-color:#C62828;}
+.sort-zone{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:6px;min-height:76px;}
+.check-btn{display:inline-block;font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;padding:8px 22px;border:2px solid #007BA6;border-radius:6px;background:#007BA6;color:#fff;cursor:pointer;margin-top:12px;}
+.check-btn:hover{background:#005f80;}
+.check-btn:disabled{background:#b3d4e8;border-color:#b3d4e8;cursor:default;}
+.drag-result{display:none;font-family:'Lato',sans-serif;font-size:14pt;line-height:1.65;padding:14px 18px;border-radius:6px;margin-top:12px;}
+
+code{font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;font-size:13pt;}
+.cx-tbl{border-collapse:collapse;width:100%;font-size:13pt;}
+.cx-tbl th{background:#007BA6;color:#fff;padding:9px 14px;border:1px solid #005f80;text-align:center;}
+.cx-tbl td{border:1px solid #d0d0d0;padding:8px 14px;text-align:left;vertical-align:top;}
+.cx-tbl tr:nth-child(even) td{background:#f0f8ff;}
+.code{margin:0;background:#1e1e2e;border-radius:8px;padding:16px 20px;font-family:'Courier New',monospace;font-size:12pt;line-height:1.85;color:#cdd6f4;white-space:pre;overflow-x:auto;}
+.code-lbl{font-size:11pt;font-weight:700;color:#6c7086;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;font-family:'Lato',sans-serif;white-space:normal;}
+.k{color:#f38ba8;}.v{color:#fab387;}.f{color:#a6e3a1;}.cm{color:#6c7086;}.s{color:#f9e2af;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.rec{display:flex;gap:4px;margin-bottom:4px;font-family:'Courier New',monospace;font-size:11pt;}
+.rec span{background:#fff;border:1px solid #b3d4e8;border-radius:3px;padding:2px 6px;}
+.rec span.key{background:#fff3e0;border-color:#e65100;font-weight:700;color:#e65100;}
+.rec span.addr{background:#1e1e2e;color:#fab387;border-color:#1e1e2e;min-width:34px;text-align:center;}
+.rec span.empty{color:#aaa;font-style:italic;}
+.slot-line{font-family:'Courier New',monospace;font-size:12pt;color:#cdd6f4;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+.slot-line .ln{color:#6c7086;min-width:22px;text-align:right;}
+.drop-zone .drag-chip{white-space:normal;}
+.g2w{grid-template-columns:1.2fr 1fr;}
+@media (max-width:720px){
+  .g2,.g3,.g2w{grid-template-columns:1fr;}
+  .match-row{grid-template-columns:1fr;}
+  .tf-row{flex-direction:column;}
+}
+.cls{border:2px solid #007BA6;border-radius:6px;background:#fff;font-family:'Courier New',monospace;font-size:12pt;overflow:hidden;}
+.cls-h{background:#007BA6;color:#fff;font-weight:700;text-align:center;padding:6px 10px;font-family:'Lato',sans-serif;font-size:13pt;}
+.cls-s{padding:6px 12px;border-top:1px solid #b3d4e8;line-height:1.7;}
+.priv{color:#C62828;font-weight:700;}.pub{color:#1b5e20;font-weight:700;}
+.term{font-weight:700;color:#007BA6;}
+.g2>*,.g3>*{min-width:0;}
+
+.exq{background:#fffdf5;border:2px solid #e65100;border-radius:8px;padding:16px 20px;margin-bottom:14px;}
+.exq-lbl{font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#e65100;margin-bottom:8px;}
+.exq-q{font-size:14pt;font-weight:700;color:#333;line-height:1.5;margin-bottom:10px;}
+.exq-mk{color:#e65100;font-weight:700;white-space:nowrap;}
+.ans-btn{display:inline-block;font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;padding:7px 18px;border:2px solid #e65100;border-radius:6px;background:#fff;color:#e65100;cursor:pointer;}
+.ans-btn:hover{background:#fff3e0;}
+.ans{display:none;margin-top:12px;background:#fff3e0;border-radius:6px;padding:12px 16px;font-size:13pt;line-height:1.7;}
+.ans ul{margin:4px 0 0;padding-left:1.2em;}
+.recap{border-left:4px solid #00796B;background:#e0f2f1;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;font-size:13.5pt;}
+.recap strong.h{color:#00796B;}
+.sort-zone .drag-chip{white-space:normal;line-height:1.35;}
+.kb-tbl{border-collapse:collapse;width:100%;font-size:13pt;}
+.kb-tbl th{background:#007BA6;color:#fff;padding:7px 10px;text-align:left;border:1px solid #005f80;}
+.kb-tbl td{border:1px solid #cfd8dc;padding:7px 10px;vertical-align:top;background:#fff;}
+.km{border-collapse:collapse;margin:0 auto;font-family:'Courier New',monospace;font-size:15pt;}
+.km th{background:#007BA6;color:#fff;padding:6px 12px;border:1px solid #005f80;font-family:'Lato',sans-serif;font-size:12.5pt;}
+.km th.corner{background:#005f80;font-size:11pt;white-space:nowrap;}
+.km td{width:54px;height:46px;text-align:center;border:2px solid #b3d4e8;background:#fff;font-weight:700;color:#333;}
+.km td.kc{cursor:pointer;user-select:none;}
+.km td.kc:hover{background:#f0f8ff;}
+.km td.kc.on{background:#e3f2fd;color:#007BA6;}
+.km td.kc.bad{background:#ffebee;border-color:#c62828;color:#c62828;}
+.km.done td.kc{cursor:default;}
+.tt{border-collapse:collapse;font-family:'Courier New',monospace;font-size:13pt;margin:0 auto;}
+.tt th{background:#007BA6;color:#fff;padding:5px 12px;border:1px solid #005f80;}
+.tt td{border:1px solid #b3d4e8;padding:3px 12px;text-align:center;background:#fff;}
+.tt td.one{background:#e8f5e9;font-weight:700;color:#2e7d32;}
+.ov{text-decoration:overline;}
+.glabel{display:inline-block;font-size:11.5pt;font-weight:700;padding:2px 10px;border-radius:12px;margin:3px 4px 0 0;}
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f5f5f5;">
+<div style="max-width:960px;margin:0 auto;padding:0 0 80px;">
+
+<!-- HEADER -->
+<div style="background:#007BA6;padding:32px 40px 28px;">
+  <div style="font-size:11pt;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">CIE A-Level Computer Science 9618 &bull; Unit 3 &bull; Topic 15.2 Boolean Algebra and Logic Circuits</div>
+  <div style="font-size:24pt;font-weight:700;color:#ffffff;margin:0 0 6px;">Karnaugh Maps (K-maps)</div>
+  <div style="font-size:14pt;color:rgba(255,255,255,0.88);">Pre-learning &nbsp;|&nbsp; Year 13 Computer Science</div>
+  <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 90 minutes</span>
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 6 sections</span>
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 24 interactive activities</span>
+    <span style="background:rgba(255,255,255,0.2);color:#fff;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 6 worked exam questions</span>
+  </div>
+</div>
+
+<!-- CONTENTS -->
+<div style="background:#ffffff;border-bottom:1px solid #d0d0d0;padding:20px 40px;">
+  <div style="font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Contents</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>Why Use Karnaugh Maps?</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>Building a K-map</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>The Grouping Rules</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>From Groups to Expressions</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>Four-Input K-maps</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">6</div>Exam Practice: Solving a Logic Problem</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12pt;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">&#10003;</div>Summary</div>
+  </div>
+</div>
+
+<div style="padding:40px 40px 0;">
+
+<!-- ═════ SECTION 1 — Why Use Karnaugh Maps? ═════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Why Use Karnaugh Maps?</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~10 minutes</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:20px 24px;margin-bottom:18px;">
+    <p style="margin:0 0 14px;">You already know how to write a Boolean expression from a truth table, and how to simplify it with Boolean algebra. Algebra works, but it is easy to miss a step or stop before the expression is as simple as it can be. A <strong>Karnaugh map</strong> (K-map) is a grid that lays out a truth table so that you can <em>see</em> the simplifications. It is a visual, step-by-step way to find the simplest <strong>sum-of-products</strong> expression.</p>
+    <div class="g2" style="margin-bottom:16px;align-items:start;">
+      <div style="background:#ffebee;border-radius:8px;padding:16px 18px;border-top:4px solid #c62828;"><div style="font-weight:700;color:#c62828;font-size:14pt;margin-bottom:8px;">Before: straight from the truth table</div><p style="margin:0 0 8px;font-size:13pt;"><code>X = <span class="ov">A</span>.B.<span class="ov">C</span> + <span class="ov">A</span>.B.C + A.B.<span class="ov">C</span> + A.B.C</code></p><p style="margin:0;font-size:13pt;">Four 3-input AND gates, a 4-input OR gate and NOT gates for A and C.</p></div>
+      <div style="background:#e8f5e9;border-radius:8px;padding:16px 18px;border-top:4px solid #2e7d32;"><div style="font-weight:700;color:#2e7d32;font-size:14pt;margin-bottom:8px;">After: simplified with a K-map</div><p style="margin:0 0 8px;font-size:13pt;"><code>X = B</code></p><p style="margin:0;font-size:13pt;">No gates at all: X is simply connected to input B. Same truth table, far simpler circuit.</p></div>
+    </div>
+    <div style="font-size:13pt;font-weight:700;color:#007BA6;margin-bottom:10px;">Benefits of using Karnaugh maps</div>
+    <div style="overflow-x:auto;margin-bottom:16px;">
+      <table class="cx-tbl">
+        <tr><th style="width:36%;">Benefit</th><th>Why it matters</th></tr>
+        <tr><td><span class="term">Simplest expression</span></td><td>Produces the minimal sum-of-products expression, so no terms or variables are wasted</td></tr>
+        <tr><td><span class="term">Fewer logic gates</span></td><td>The circuit is cheaper to make, smaller, and uses less power</td></tr>
+        <tr><td><span class="term">Faster circuit</span></td><td>Fewer gates in a path means less delay before the output changes</td></tr>
+        <tr><td><span class="term">Fewer mistakes</span></td><td>It is a visual, systematic method, so it is quicker and less error-prone than Boolean algebra</td></tr>
+        <tr><td><span class="term">Removes redundancy</span></td><td>Redundant terms are easy to spot, because their 1s are already covered by other groups</td></tr>
+      </table>
+    </div>
+    <div style="border-left:4px solid #e65100;background:#fff3e0;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;"><strong style="color:#e65100;">Limitation:</strong> K-maps are practical for up to <strong>four</strong> input variables. With more inputs the grid becomes too large to group by eye. At A Level you will use maps with 2, 3 or 4 inputs.</div>
+    <div class="exq">
+      <div class="exq-lbl">&#9998; Worked exam-style question</div>
+      <div class="exq-q">State <strong>two</strong> benefits of using a Karnaugh map to simplify a Boolean expression. <span class="exq-mk">[2]</span></div>
+      <div style="font-size:13pt;color:#555;margin-bottom:10px;">Think of your answer first, then reveal the mark scheme.</div>
+      <button class="ans-btn" onclick="toggleAns(1,this)">&#128065; Show model answer</button>
+      <div class="ans" id="ans1"><strong>Mark scheme — one mark for each point:</strong><ul><li>It produces the simplest / minimal sum-of-products expression</li><li>Fewer logic gates are needed, so the circuit is cheaper / smaller / uses less power / is faster</li><li>It is a visual / systematic method, so it is quicker and less likely to contain errors than Boolean algebra (any two)</li></ul><div style="margin-top:8px;"><strong style="color:#e65100;">Examiner tip:</strong> "State" questions need short, separate points. Two different benefits, not the same one reworded.</div></div>
+    </div>
+    <div style="border-left:4px solid #007BA6;background:#e3f2fd;padding:12px 16px;border-radius:0 6px 6px 0;"><strong style="color:#007BA6;">CIE 9618 Specification (15.2):</strong> show understanding of Karnaugh maps (K-maps): understand the benefits of using Karnaugh maps, and solve logic problems using Karnaugh maps.</div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#8644; Activity 1 — Sort: benefit or not?</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Drag each statement into the correct column.</div>
+    <div class="drag-bank" id="bank1">
+      <div class="drag-chip" draggable="true">Gives the simplest sum-of-products expression</div>
+      <div class="drag-chip" draggable="true">Works easily for any number of inputs</div>
+      <div class="drag-chip" draggable="true">Reduces the number of logic gates needed</div>
+      <div class="drag-chip" draggable="true">Adds extra terms to make the circuit safer</div>
+      <div class="drag-chip" draggable="true">Less error-prone than Boolean algebra</div>
+      <div class="drag-chip" draggable="true">Makes the circuit cheaper and faster</div>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <div style="font-size:13pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;text-align:center;">Benefit of K-maps</div>
+        <div id="sort1-0" class="sort-zone drag-bank" style="border-color:#007BA6;background:#f0f8ff;min-height:110px;flex-direction:column;"></div>
+      </div>
+      <div>
+        <div style="font-size:13pt;font-weight:700;color:#e65100;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;text-align:center;">Not a benefit</div>
+        <div id="sort1-1" class="sort-zone drag-bank" style="border-color:#e65100;background:#fffaf3;min-height:110px;flex-direction:column;"></div>
+      </div>
+    </div>
+    <button class="check-btn" id="btn1" onclick="checkSort1()">&#10003; Check my sort</button>
+    <div class="drag-result" id="res1"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 2 — Multiple choice</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">A K-map simplifies a circuit from 9 gates to 3 gates. Which is the <strong>best</strong> explanation of why this matters?</div>
+    <div id="opts2">
+      <div class="opt" onclick="pickOpt(2,'a',this)">a) The truth table now has fewer rows</div>
+      <div class="opt" onclick="pickOpt(2,'b',this)">b) The circuit gives a different output, which is more accurate</div>
+      <div class="opt" onclick="pickOpt(2,'c',this)">c) The circuit produces the same outputs but is cheaper, smaller, uses less power and is faster</div>
+      <div class="opt" onclick="pickOpt(2,'d',this)">d) The inputs no longer need to be labelled</div>
+    </div>
+    <div class="fb" id="fb2"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 3 — True or False?</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Click True or False for each statement.</div>
+    <div class="tf-row" id="tf1">
+      <div class="tf-stmt">A K-map and Boolean algebra give equivalent simplified expressions.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(1,true,true)">True</button><button class="tf-btn" onclick="doTF(1,false,true)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf2">
+      <div class="tf-stmt">Simplifying an expression with a K-map changes the truth table.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(2,true,false)">True</button><button class="tf-btn" onclick="doTF(2,false,false)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf3">
+      <div class="tf-stmt">K-maps are most useful for circuits with two to four inputs.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(3,true,true)">True</button><button class="tf-btn" onclick="doTF(3,false,true)">False</button></div>
+    </div>
+  </div>
+</div>
+<!-- ═════ SECTION 2 — Building a K-map ═════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Building a K-map</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~15 minutes</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:20px 24px;margin-bottom:18px;">
+    <div class="recap"><strong class="h">Quick recap:</strong> A K-map has <strong>one cell for every row of the truth table</strong>: 4 cells for 2 inputs, 8 for 3 inputs and 16 for 4 inputs. You copy each output into its cell, so the 1s can be grouped.</div>
+    <div style="font-size:13pt;font-weight:700;color:#007BA6;margin-bottom:10px;">Gray code: the secret of the K-map</div>
+    <p style="margin:0 0 14px;">The row and column headings are <strong>not</strong> in binary order. They are in <strong>Gray code</strong> order, <code>00, 01, 11, 10</code>, where only <strong>one bit changes</strong> between neighbouring headings. This means any two cells that touch differ in exactly one input, which is what lets you group them and remove that input.</p>
+    <div class="g2" style="margin-bottom:16px;align-items:start;">
+      <div>
+        <table class="tt"><tr><th>A</th><th>B</th><th>C</th><th>X</th></tr><tr><td>0</td><td>0</td><td>0</td><td class="">0</td></tr><tr><td>0</td><td>0</td><td>1</td><td class="">0</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="one">1</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="one">1</td></tr><tr><td>1</td><td>0</td><td>0</td><td class="">0</td></tr><tr><td>1</td><td>0</td><td>1</td><td class="one">1</td></tr><tr><td>1</td><td>1</td><td>0</td><td class="one">1</td></tr><tr><td>1</td><td>1</td><td>1</td><td class="one">1</td></tr></table>
+      </div>
+      <div>
+        <div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">0</td><td style="">0</td><td style="">1</td><td style="">1</td></tr><tr><th>1</th><td style="">0</td><td style="">1</td><td style="">1</td><td style="">1</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">3-input K-map: A down the side, BC across the top</div>
+        <p style="margin:12px 0 0;font-size:13pt;">Example: the row <code>A=1, B=0, C=1</code> goes in row <strong>1</strong>, column <strong>01</strong>.</p>
+      </div>
+    </div>
+    <table class="kb-tbl" style="margin-bottom:16px;">
+      <tr><th>Inputs</th><th>Cells</th><th>Layout used on this page</th></tr>
+      <tr><td>3 (A, B, C)</td><td>8</td><td>2 rows (A = 0, 1) &times; 4 columns (BC = 00, 01, 11, 10)</td></tr>
+      <tr><td>4 (A, B, C, D)</td><td>16</td><td>4 rows (AB = 00, 01, 11, 10) &times; 4 columns (CD = 00, 01, 11, 10)</td></tr>
+    </table>
+    <div style="border-left:4px solid #9966FF;background:#f3e5f5;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;"><strong style="color:#9966FF;">The map wraps round:</strong> because 10 and 00 also differ by only one bit, the left and right edges count as touching, and so do the top and bottom edges of a 4-input map. Picture the map drawn on a tube.</div>
+    <div class="exq">
+      <div class="exq-lbl">&#9998; Worked exam-style question</div>
+      <div class="exq-q">Explain why the columns of a K-map are labelled 00, 01, 11, 10 rather than 00, 01, 10, 11. <span class="exq-mk">[2]</span></div>
+      <div style="font-size:13pt;color:#555;margin-bottom:10px;">Think of your answer first, then reveal the mark scheme.</div>
+      <button class="ans-btn" onclick="toggleAns(2,this)">&#128065; Show model answer</button>
+      <div class="ans" id="ans2"><strong>Mark scheme — one mark for each point:</strong><ul><li>The labels are in Gray code / only one bit changes between neighbouring columns</li><li>So adjacent cells differ by only one variable, which can then be eliminated when the cells are grouped</li></ul><div style="margin-top:8px;"><strong style="color:#e65100;">Examiner tip:</strong> Use the words "Gray code" and "one bit" — they are what the mark scheme looks for.</div></div>
+    </div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Activity 4 — Fill in the gap</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">In Gray code order, the heading that comes after <code>01</code> is <span style="background:#1e1e2e;color:#fab387;font-family:'Courier New',monospace;padding:2px 10px;border-radius:4px;font-size:13pt;">&#9744;</span>.</div>
+    <div id="opts4w">
+      <span class="wopt" onclick="pickWopt(4,'a',this)">10</span>
+      <span class="wopt" onclick="pickWopt(4,'b',this)">11</span>
+      <span class="wopt" onclick="pickWopt(4,'c',this)">00</span>
+      <span class="wopt" onclick="pickWopt(4,'d',this)">02</span>
+    </div>
+    <div class="fb" id="fb4"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9707; Activity 5 — Label the columns</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Drag the headings into the correct order for the columns of a K-map.</div>
+    <div class="drag-bank" id="bank5">
+      <div class="drag-chip" draggable="true">10</div>
+      <div class="drag-chip" draggable="true">00</div>
+      <div class="drag-chip" draggable="true">11</div>
+      <div class="drag-chip" draggable="true">01</div>
+    </div>
+    <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:16px 20px;font-size:14pt;line-height:2.6;text-align:center;">
+      BC: &nbsp;<span id="dz5a" class="drop-zone" style="min-width:70px;">?</span> <span id="dz5b" class="drop-zone" style="min-width:70px;">?</span> <span id="dz5c" class="drop-zone" style="min-width:70px;">?</span> <span id="dz5d" class="drop-zone" style="min-width:70px;">?</span>
+    </div>
+    <button class="check-btn" id="btn5" onclick="checkDrop5()">&#10003; Check my order</button>
+    <div class="drag-result" id="res5"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 6 — Multiple choice</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">In the 3-input K-map above (A down the side, BC across the top), which cell holds the output for <code>A=1, B=1, C=0</code>?</div>
+    <div id="opts6">
+      <div class="opt" onclick="pickOpt(6,'a',this)">a) Row 1, column 11</div>
+      <div class="opt" onclick="pickOpt(6,'b',this)">b) Row 1, column 10</div>
+      <div class="opt" onclick="pickOpt(6,'c',this)">c) Row 0, column 10</div>
+      <div class="opt" onclick="pickOpt(6,'d',this)">d) Row 1, column 01</div>
+    </div>
+    <div class="fb" id="fb6"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9638; Activity 7 — Fill in the K-map</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Copy the outputs from the truth table into the K-map. Click a cell to change it from 0 to 1.</div>
+    <div class="g2" style="align-items:center;margin-bottom:12px;">
+      <div><table class="tt"><tr><th>A</th><th>B</th><th>C</th><th>Y</th></tr><tr><td>0</td><td>0</td><td>0</td><td class="">0</td></tr><tr><td>0</td><td>0</td><td>1</td><td class="one">1</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="">0</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="one">1</td></tr><tr><td>1</td><td>0</td><td>0</td><td class="one">1</td></tr><tr><td>1</td><td>0</td><td>1</td><td class="one">1</td></tr><tr><td>1</td><td>1</td><td>0</td><td class="">0</td></tr><tr><td>1</td><td>1</td><td>1</td><td class="">0</td></tr></table></div>
+      <div><div style="overflow-x:auto;"><table class="km" id="km7"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td class="kc" data-i="0" onclick="kmToggle(this)">0</td><td class="kc" data-i="1" onclick="kmToggle(this)">0</td><td class="kc" data-i="3" onclick="kmToggle(this)">0</td><td class="kc" data-i="2" onclick="kmToggle(this)">0</td></tr><tr><th>1</th><td class="kc" data-i="4" onclick="kmToggle(this)">0</td><td class="kc" data-i="5" onclick="kmToggle(this)">0</td><td class="kc" data-i="7" onclick="kmToggle(this)">0</td><td class="kc" data-i="6" onclick="kmToggle(this)">0</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">Click a cell to switch it between 0 and 1.</div></div>
+    </div>
+    <button class="check-btn" id="btn7" onclick="checkKm(7)">&#10003; Check my K-map</button>
+    <div class="drag-result" id="res7"></div>
+  </div>
+</div>
+<!-- ═════ SECTION 3 — The Grouping Rules ═════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">The Grouping Rules</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~15 minutes</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:20px 24px;margin-bottom:18px;">
+    <div class="recap"><strong class="h">Quick recap:</strong> Once the 1s are in the map, you draw loops (<strong>groups</strong>) around them. Each group becomes one term of the simplified expression. The bigger the group, the simpler the term.</div>
+    <div style="overflow-x:auto;margin-bottom:16px;">
+      <table class="cx-tbl">
+        <tr><th style="width:6%;">#</th><th>Grouping rule</th></tr>
+        <tr><td>1</td><td>Group <strong>1s only</strong>. A group must never contain a 0.</td></tr>
+        <tr><td>2</td><td>Groups must contain <strong>1, 2, 4, 8 or 16</strong> cells (a power of 2). Never 3, 5 or 6.</td></tr>
+        <tr><td>3</td><td>Groups must be <strong>rectangles or squares</strong>: horizontal or vertical, <strong>never diagonal</strong>.</td></tr>
+        <tr><td>4</td><td>Make each group <strong>as large as possible</strong>.</td></tr>
+        <tr><td>5</td><td>Use <strong>as few groups as possible</strong>, but every 1 must be in at least one group.</td></tr>
+        <tr><td>6</td><td>Groups may <strong>overlap</strong>, and may <strong>wrap round</strong> the edges of the map.</td></tr>
+      </table>
+    </div>
+    <div class="g3" style="margin-bottom:16px;align-items:start;">
+      <div><div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">0</td><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td></tr><tr><th>1</th><td style="">0</td><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">A square group of 4</div></div>
+      <div><div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="">0</td><td style="">0</td><td style="background:#ffe0b2;border-color:#e65100;">1</td></tr><tr><th>1</th><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="">0</td><td style="">0</td><td style="background:#ffe0b2;border-color:#e65100;">1</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">A group of 4 that wraps round the edges</div></div>
+      <div><div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">0</td><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td></tr><tr><th>1</th><td style="">0</td><td style="background:#bbdefb;border-color:#1565c0;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;box-shadow:inset 0 0 0 4px #1565c0;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">Overlapping groups of 4 and 2</div></div>
+    </div>
+    <div style="border-left:4px solid #9966FF;background:#f3e5f5;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;"><strong style="color:#9966FF;">Why as large as possible?</strong> a group of 2 removes 1 variable, a group of 4 removes 2 variables and a group of 8 removes 3. Bigger groups give shorter terms.</div>
+    <div class="exq">
+      <div class="exq-lbl">&#9998; Worked exam-style question</div>
+      <div class="exq-q">Explain why the 1s in a K-map should be put in groups that are as large as possible. <span class="exq-mk">[2]</span></div>
+      <div style="font-size:13pt;color:#555;margin-bottom:10px;">Think of your answer first, then reveal the mark scheme.</div>
+      <button class="ans-btn" onclick="toggleAns(3,this)">&#128065; Show model answer</button>
+      <div class="ans" id="ans3"><strong>Mark scheme — one mark for each point:</strong><ul><li>The larger the group, the more variables are eliminated / the fewer variables are left in the term</li><li>This gives the simplest expression / needs fewer logic gates</li></ul><div style="margin-top:8px;"><strong style="color:#e65100;">Examiner tip:</strong> Link the size of the group to the number of variables removed, then to the benefit.</div></div>
+    </div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#8644; Activity 8 — Sort: valid or invalid group?</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Drag each description into the correct column.</div>
+    <div class="drag-bank" id="bank8">
+      <div class="drag-chip" draggable="true">Two 1s next to each other in a row</div>
+      <div class="drag-chip" draggable="true">Three 1s in a row</div>
+      <div class="drag-chip" draggable="true">Four 1s in a 2 × 2 square</div>
+      <div class="drag-chip" draggable="true">Two 1s that touch only at a corner (diagonal)</div>
+      <div class="drag-chip" draggable="true">A pair made from the first and last columns of a row</div>
+      <div class="drag-chip" draggable="true">A group of four that includes a 0</div>
+      <div class="drag-chip" draggable="true">A single 1 with no neighbouring 1s</div>
+    </div>
+    <div class="g2" style="margin-bottom:12px;">
+      <div>
+        <div style="font-size:13pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;text-align:center;">Valid group</div>
+        <div id="sort8-0" class="sort-zone drag-bank" style="border-color:#007BA6;background:#f0f8ff;min-height:110px;flex-direction:column;"></div>
+      </div>
+      <div>
+        <div style="font-size:13pt;font-weight:700;color:#e65100;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;text-align:center;">Invalid group</div>
+        <div id="sort8-1" class="sort-zone drag-bank" style="border-color:#e65100;background:#fffaf3;min-height:110px;flex-direction:column;"></div>
+      </div>
+    </div>
+    <button class="check-btn" id="btn8" onclick="checkSort8()">&#10003; Check my sort</button>
+    <div class="drag-result" id="res8"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 9 — True or False?</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Click True or False for each grouping rule.</div>
+    <div class="tf-row" id="tf4">
+      <div class="tf-stmt">Groups are allowed to overlap.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(4,true,true)">True</button><button class="tf-btn" onclick="doTF(4,false,true)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf5">
+      <div class="tf-stmt">A group of 6 cells is allowed if it is a rectangle.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(5,true,false)">True</button><button class="tf-btn" onclick="doTF(5,false,false)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf6">
+      <div class="tf-stmt">Every 1 must be in at least one group.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(6,true,true)">True</button><button class="tf-btn" onclick="doTF(6,false,true)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf7">
+      <div class="tf-stmt">You should use as many groups as possible.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(7,true,false)">True</button><button class="tf-btn" onclick="doTF(7,false,false)">False</button></div>
+    </div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 10 — Multiple choice — group the map</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">What is the <strong>minimum</strong> number of groups needed to cover every 1 in this K-map?</div>
+<div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">1</td><td style="">0</td><td style="">0</td><td style="">1</td></tr><tr><th>1</th><td style="">1</td><td style="">0</td><td style="">0</td><td style="">1</td></tr></table></div><div style="height:14px;"></div>
+    <div id="opts10">
+      <div class="opt" onclick="pickOpt(10,'a',this)">a) 1 group of 4</div>
+      <div class="opt" onclick="pickOpt(10,'b',this)">b) 2 groups of 2</div>
+      <div class="opt" onclick="pickOpt(10,'c',this)">c) 4 groups of 1</div>
+      <div class="opt" onclick="pickOpt(10,'d',this)">d) 1 group of 2 and 2 groups of 1</div>
+    </div>
+    <div class="fb" id="fb10"></div>
+  </div>
+</div>
+<!-- ═════ SECTION 4 — From Groups to Expressions ═════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">From Groups to Expressions</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~20 minutes</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:20px 24px;margin-bottom:18px;">
+    <div class="recap"><strong class="h">Quick recap:</strong> Each group gives one AND term. For every input, look at its value across the cells in the group: if it <strong>stays the same</strong>, keep it (written as A if it is always 1, or <span class="ov">A</span> if it is always 0); if it <strong>changes</strong>, it is eliminated. Finally, join the terms with OR (+).</div>
+    <div class="g2" style="margin-bottom:16px;align-items:start;">
+      <div>
+        <div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">0</td><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td></tr><tr><th>1</th><td style="">0</td><td style="background:#bbdefb;border-color:#1565c0;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;box-shadow:inset 0 0 0 4px #1565c0;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td></tr></table></div>
+        <div style="text-align:center;margin-top:8px;"><span class="glabel" style="background:#c8e6c9;color:#2e7d32;border:1px solid #2e7d32;">Green group of 4</span><span class="glabel" style="background:#bbdefb;color:#1565c0;border:1px solid #1565c0;">Blue group of 2</span></div>
+      </div>
+      <div>
+        <table class="kb-tbl">
+          <tr><th>Group</th><th>A</th><th>B</th><th>C</th><th>Term</th></tr>
+          <tr><td>Green</td><td>changes</td><td>always 1</td><td>changes</td><td><strong>B</strong></td></tr>
+          <tr><td>Blue</td><td>always 1</td><td>changes</td><td>always 1</td><td><strong>A.C</strong></td></tr>
+        </table>
+        <p style="margin:12px 0 0;font-size:14pt;"><strong>Result:</strong> <code>X = B + A.C</code></p>
+        <p style="margin:8px 0 0;font-size:13pt;">This is the truth table from Section 2. Five terms of three variables each have become one variable and one 2-variable term.</p>
+      </div>
+    </div>
+    <div style="border-left:4px solid #9966FF;background:#f3e5f5;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;"><strong style="color:#9966FF;">Quick check by group size:</strong> in a 3-input map, a group of 1 keeps 3 variables, a group of 2 keeps 2, a group of 4 keeps 1, and a group of 8 (every cell is 1) means the output is always 1.</div>
+    <div class="exq">
+      <div class="exq-lbl">&#9998; Worked exam-style question</div>
+      <div class="exq-q">Use a K-map to simplify <code>S = <span class="ov">A</span>.<span class="ov">B</span>.<span class="ov">C</span> + <span class="ov">A</span>.B.<span class="ov">C</span> + A.<span class="ov">B</span>.<span class="ov">C</span> + A.B.<span class="ov">C</span></code>. <span class="exq-mk">[3]</span></div>
+      <div style="font-size:13pt;color:#555;margin-bottom:10px;">Think of your answer first, then reveal the mark scheme.</div>
+      <button class="ans-btn" onclick="toggleAns(4,this)">&#128065; Show model answer</button>
+      <div class="ans" id="ans4"><strong>Mark scheme — one mark for each point:</strong><ul><li>Correct K-map: 1s in all four cells where C = 0 (columns 00 and 10, both rows)</li><li>One group of 4 that wraps round the edges</li><li>S = <span class="ov">C</span></li></ul><div style="margin-top:8px;"><strong style="color:#e65100;">Examiner tip:</strong> Show the K-map and the group, not just the final answer. Method marks are available even if the last step goes wrong.</div></div>
+    </div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9654; Activity 11 — Match the term to its group</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Each term comes from one group in a 3-input map (A down the side, BC across the top). Choose the group it describes.</div>
+    <div id="match1">
+      <div class="match-row"><div class="match-term"><span class="ov">A</span>.<span class="ov">B</span></div><select class="match-sel" data-ans="q1"><option value="">— choose —</option><option value="q3">The whole of row A = 1</option><option value="q5">Just the cell in row 1, column 01</option><option value="q1">Row 0, columns 00 and 01</option><option value="q4">Columns 00 and 10 in both rows</option><option value="q2">Column 11 in both rows</option></select></div>
+      <div class="match-row"><div class="match-term">B.C</div><select class="match-sel" data-ans="q2"><option value="">— choose —</option><option value="q3">The whole of row A = 1</option><option value="q5">Just the cell in row 1, column 01</option><option value="q1">Row 0, columns 00 and 01</option><option value="q4">Columns 00 and 10 in both rows</option><option value="q2">Column 11 in both rows</option></select></div>
+      <div class="match-row"><div class="match-term">A</div><select class="match-sel" data-ans="q3"><option value="">— choose —</option><option value="q3">The whole of row A = 1</option><option value="q5">Just the cell in row 1, column 01</option><option value="q1">Row 0, columns 00 and 01</option><option value="q4">Columns 00 and 10 in both rows</option><option value="q2">Column 11 in both rows</option></select></div>
+      <div class="match-row"><div class="match-term"><span class="ov">C</span></div><select class="match-sel" data-ans="q4"><option value="">— choose —</option><option value="q3">The whole of row A = 1</option><option value="q5">Just the cell in row 1, column 01</option><option value="q1">Row 0, columns 00 and 01</option><option value="q4">Columns 00 and 10 in both rows</option><option value="q2">Column 11 in both rows</option></select></div>
+      <div class="match-row"><div class="match-term">A.<span class="ov">B</span>.C</div><select class="match-sel" data-ans="q5"><option value="">— choose —</option><option value="q3">The whole of row A = 1</option><option value="q5">Just the cell in row 1, column 01</option><option value="q1">Row 0, columns 00 and 01</option><option value="q4">Columns 00 and 10 in both rows</option><option value="q2">Column 11 in both rows</option></select></div>
+    </div>
+    <button class="match-btn" id="match1-btn" onclick="checkMatch1()">&#10003; Check my answers</button>
+    <div class="match-result" id="match1-res"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Activity 12 — Fill in the gap</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">In a 3-input K-map, a group of 4 cells gives a term with <span style="background:#1e1e2e;color:#fab387;font-family:'Courier New',monospace;padding:2px 10px;border-radius:4px;font-size:13pt;">&#9744;</span>.</div>
+    <div id="opts12w">
+      <span class="wopt" onclick="pickWopt(12,'a',this)">1 variable</span>
+      <span class="wopt" onclick="pickWopt(12,'b',this)">2 variables</span>
+      <span class="wopt" onclick="pickWopt(12,'c',this)">3 variables</span>
+      <span class="wopt" onclick="pickWopt(12,'d',this)">4 variables</span>
+    </div>
+    <div class="fb" id="fb12"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9707; Activity 13 — Write the simplified expression</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">This is the K-map you filled in for Activity 7. Drag the term for each group into place. Two chips are not needed.</div>
+<div style="margin-bottom:14px;"><div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="">0</td></tr><tr><th>1</th><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="">0</td><td style="">0</td></tr></table></div><div style="text-align:center;margin-top:8px;"><span class="glabel" style="background:#c8e6c9;color:#2e7d32;border:1px solid #2e7d32;">Green group</span><span class="glabel" style="background:#ffe0b2;color:#e65100;border:1px solid #e65100;">Orange group</span></div></div>
+    <div class="drag-bank" id="bank13">
+      <div class="drag-chip" draggable="true"><span class="ov">A</span><span style="display:none">'</span>.C</div>
+      <div class="drag-chip" draggable="true">A.<span class="ov">B</span><span style="display:none">'</span></div>
+      <div class="drag-chip" draggable="true"><span class="ov">B</span><span style="display:none">'</span>.C</div>
+      <div class="drag-chip" draggable="true">A.C</div>
+      <div class="drag-chip" draggable="true">+</div>
+      <div class="drag-chip" draggable="true">.</div>
+    </div>
+    <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:16px 20px;font-size:15pt;line-height:2.6;text-align:center;">
+      Y = <span id="dz13a" class="drop-zone" style="min-width:90px;">?</span> <span id="dz13b" class="drop-zone" style="min-width:40px;">?</span> <span id="dz13c" class="drop-zone" style="min-width:90px;">?</span>
+      <div style="font-size:12pt;color:#555;line-height:1.5;">green term &nbsp;&nbsp; OR &nbsp;&nbsp; orange term</div>
+    </div>
+    <button class="check-btn" id="btn13" onclick="checkDrop13()">&#10003; Check my answers</button>
+    <div class="drag-result" id="res13"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 14 — Multiple choice — spot the redundant group</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">A student also adds the group of 2 made from the two cells in column 01, giving <code>Y = <span class="ov">A</span>.C + A.<span class="ov">B</span> + <span class="ov">B</span>.C</code>. What is wrong with their answer?</div>
+    <div id="opts14">
+      <div class="opt" onclick="pickOpt(14,'a',this)">a) Nothing: it is the simplest expression</div>
+      <div class="opt" onclick="pickOpt(14,'b',this)">b) The group in column 01 is invalid because it is vertical</div>
+      <div class="opt" onclick="pickOpt(14,'c',this)">c) The term <span class="ov">B</span>.C is redundant: both of its 1s are already covered, so the expression is not fully simplified</div>
+      <div class="opt" onclick="pickOpt(14,'d',this)">d) They should have used a group of 3</div>
+    </div>
+    <div class="fb" id="fb14"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 15 — Multiple choice — simplify the map</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">What is the simplified expression for this K-map?</div>
+<div style="overflow-x:auto;"><table class="km"><tr><th class="corner">A \ BC</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">1</td><td style="">0</td><td style="">1</td><td style="">1</td></tr><tr><th>1</th><td style="">0</td><td style="">0</td><td style="">1</td><td style="">0</td></tr></table></div><div style="height:14px;"></div>
+    <div id="opts15">
+      <div class="opt" onclick="pickOpt(15,'a',this)">a) <span class="ov">A</span>.<span class="ov">C</span> + B.C</div>
+      <div class="opt" onclick="pickOpt(15,'b',this)">b) <span class="ov">A</span>.B + B.C</div>
+      <div class="opt" onclick="pickOpt(15,'c',this)">c) <span class="ov">A</span>.<span class="ov">C</span> + <span class="ov">A</span>.B + B.C</div>
+      <div class="opt" onclick="pickOpt(15,'d',this)">d) <span class="ov">C</span> + B</div>
+    </div>
+    <div class="fb" id="fb15"></div>
+  </div>
+</div>
+<!-- ═════ SECTION 5 — Four-Input K-maps ═════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Four-Input K-maps</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~15 minutes</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:20px 24px;margin-bottom:18px;">
+    <div class="recap"><strong class="h">Quick recap:</strong> A 4-input map has 16 cells: AB down the side and CD across the top, both in Gray code order. The rules are the same, but now the map wraps round <strong>top to bottom</strong> as well as <strong>left to right</strong>, so the <strong>four corners</strong> are all adjacent.</div>
+    <div class="g2" style="margin-bottom:16px;align-items:start;">
+      <div>
+        <div style="overflow-x:auto;"><table class="km"><tr><th class="corner">AB \ CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>00</th><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="">0</td><td style="">0</td><td style="background:#ffe0b2;border-color:#e65100;">1</td></tr><tr><th>01</th><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="">0</td></tr><tr><th>11</th><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="">0</td></tr><tr><th>10</th><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="">0</td><td style="">0</td><td style="background:#ffe0b2;border-color:#e65100;">1</td></tr></table></div>
+        <div style="text-align:center;margin-top:8px;"><span class="glabel" style="background:#ffe0b2;color:#e65100;border:1px solid #e65100;">Orange: the four corners</span><span class="glabel" style="background:#c8e6c9;color:#2e7d32;border:1px solid #2e7d32;">Green: the centre square</span></div>
+      </div>
+      <div>
+        <table class="kb-tbl">
+          <tr><th>Group</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Term</th></tr>
+          <tr><td>Orange</td><td>changes</td><td>always 0</td><td>changes</td><td>always 0</td><td><strong><span class="ov">B</span>.<span class="ov">D</span></strong></td></tr>
+          <tr><td>Green</td><td>changes</td><td>always 1</td><td>changes</td><td>always 1</td><td><strong>B.D</strong></td></tr>
+        </table>
+        <p style="margin:12px 0 0;font-size:14pt;"><strong>Result:</strong> <code>F = <span class="ov">B</span>.<span class="ov">D</span> + B.D</code></p>
+        <p style="margin:8px 0 0;font-size:13pt;">Eight 4-variable terms have become two 2-variable terms.</p>
+      </div>
+    </div>
+    <div style="border-left:4px solid #9966FF;background:#f3e5f5;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;"><strong style="color:#9966FF;">Sizes in a 4-input map:</strong> a group of 2 keeps 3 variables, a group of 4 keeps 2, a group of 8 keeps 1 and a group of 16 means the output is always 1.</div>
+    <div class="exq">
+      <div class="exq-lbl">&#9998; Worked exam-style question</div>
+      <div class="exq-q">A 4-input K-map has 1s in the whole of row AB = 00 and the whole of row AB = 10, and 0s everywhere else. State the simplified expression and explain how you found it. <span class="exq-mk">[2]</span></div>
+      <div style="font-size:13pt;color:#555;margin-bottom:10px;">Think of your answer first, then reveal the mark scheme.</div>
+      <button class="ans-btn" onclick="toggleAns(5,this)">&#128065; Show model answer</button>
+      <div class="ans" id="ans5"><strong>Mark scheme — one mark for each point:</strong><ul><li>Rows 00 and 10 are adjacent because the map wraps round from top to bottom, so the 8 cells form one group</li><li>In that group B is always 0 and A, C and D all change, so the expression is <span class="ov">B</span></li></ul><div style="margin-top:8px;"><strong style="color:#e65100;">Examiner tip:</strong> A group of 8 in a 4-input map always leaves exactly one variable.</div></div>
+    </div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 16 — Multiple choice — 4-input map</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">What is the simplified expression for this 4-input K-map?</div>
+<div style="overflow-x:auto;"><table class="km"><tr><th class="corner">AB \ CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>00</th><td style="">0</td><td style="">0</td><td style="">0</td><td style="">0</td></tr><tr><th>01</th><td style="">1</td><td style="">1</td><td style="">1</td><td style="">1</td></tr><tr><th>11</th><td style="">1</td><td style="">1</td><td style="">1</td><td style="">1</td></tr><tr><th>10</th><td style="">0</td><td style="">0</td><td style="">0</td><td style="">0</td></tr></table></div><div style="height:14px;"></div>
+    <div id="opts16">
+      <div class="opt" onclick="pickOpt(16,'a',this)">a) A.B</div>
+      <div class="opt" onclick="pickOpt(16,'b',this)">b) B</div>
+      <div class="opt" onclick="pickOpt(16,'c',this)">c) <span class="ov">A</span>.B + A.B</div>
+      <div class="opt" onclick="pickOpt(16,'d',this)">d) B.C.D</div>
+    </div>
+    <div class="fb" id="fb16"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Activity 17 — Fill in the gap</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">In a 4-input K-map, the four corner cells form a valid group. The term for this group is <span style="background:#1e1e2e;color:#fab387;font-family:'Courier New',monospace;padding:2px 10px;border-radius:4px;font-size:13pt;">&#9744;</span>.</div>
+    <div id="opts17w">
+      <span class="wopt" onclick="pickWopt(17,'a',this)"><span class="ov">A</span>.<span class="ov">D</span></span>
+      <span class="wopt" onclick="pickWopt(17,'b',this)"><span class="ov">B</span>.<span class="ov">D</span></span>
+      <span class="wopt" onclick="pickWopt(17,'c',this)">B.D</span>
+      <span class="wopt" onclick="pickWopt(17,'d',this)"><span class="ov">A</span>.<span class="ov">B</span>.<span class="ov">C</span>.<span class="ov">D</span></span>
+    </div>
+    <div class="fb" id="fb17"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 18 — Multiple choice — wrap top to bottom</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">What is the simplified expression for this K-map?</div>
+<div style="overflow-x:auto;"><table class="km"><tr><th class="corner">AB \ CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>00</th><td style="">0</td><td style="">1</td><td style="">1</td><td style="">0</td></tr><tr><th>01</th><td style="">0</td><td style="">0</td><td style="">0</td><td style="">0</td></tr><tr><th>11</th><td style="">0</td><td style="">0</td><td style="">0</td><td style="">0</td></tr><tr><th>10</th><td style="">0</td><td style="">1</td><td style="">1</td><td style="">0</td></tr></table></div><div style="height:14px;"></div>
+    <div id="opts18">
+      <div class="opt" onclick="pickOpt(18,'a',this)">a) <span class="ov">B</span>.D</div>
+      <div class="opt" onclick="pickOpt(18,'b',this)">b) <span class="ov">A</span>.<span class="ov">B</span>.D</div>
+      <div class="opt" onclick="pickOpt(18,'c',this)">c) <span class="ov">B</span>.C</div>
+      <div class="opt" onclick="pickOpt(18,'d',this)">d) <span class="ov">A</span>.<span class="ov">B</span>.D + A.<span class="ov">B</span>.D</div>
+    </div>
+    <div class="fb" id="fb18"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9638; Activity 19 — Expression to K-map</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Fill in the K-map for <code>X = A.B + <span class="ov">C</span>.D</code>. Click a cell to change it from 0 to 1.</div>
+    <div class="g2" style="align-items:center;margin-bottom:12px;">
+      <div><div style="font-size:14pt;text-align:center;line-height:1.8;"><code>X = A.B + <span class="ov">C</span>.D</code><br><span style="font-size:12.5pt;color:#555;">Each term is a group: fill every cell that the term covers.</span></div></div>
+      <div><div style="overflow-x:auto;"><table class="km" id="km19"><tr><th class="corner">AB \ CD</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>00</th><td class="kc" data-i="0" onclick="kmToggle(this)">0</td><td class="kc" data-i="1" onclick="kmToggle(this)">0</td><td class="kc" data-i="3" onclick="kmToggle(this)">0</td><td class="kc" data-i="2" onclick="kmToggle(this)">0</td></tr><tr><th>01</th><td class="kc" data-i="4" onclick="kmToggle(this)">0</td><td class="kc" data-i="5" onclick="kmToggle(this)">0</td><td class="kc" data-i="7" onclick="kmToggle(this)">0</td><td class="kc" data-i="6" onclick="kmToggle(this)">0</td></tr><tr><th>11</th><td class="kc" data-i="12" onclick="kmToggle(this)">0</td><td class="kc" data-i="13" onclick="kmToggle(this)">0</td><td class="kc" data-i="15" onclick="kmToggle(this)">0</td><td class="kc" data-i="14" onclick="kmToggle(this)">0</td></tr><tr><th>10</th><td class="kc" data-i="8" onclick="kmToggle(this)">0</td><td class="kc" data-i="9" onclick="kmToggle(this)">0</td><td class="kc" data-i="11" onclick="kmToggle(this)">0</td><td class="kc" data-i="10" onclick="kmToggle(this)">0</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">Click a cell to switch it between 0 and 1.</div></div>
+    </div>
+    <button class="check-btn" id="btn19" onclick="checkKm(19)">&#10003; Check my K-map</button>
+    <div class="drag-result" id="res19"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 20 — True or False?</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Click True or False for each statement about 4-input maps.</div>
+    <div class="tf-row" id="tf8">
+      <div class="tf-stmt">In a 4-input map, the top row and the bottom row are adjacent.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(8,true,true)">True</button><button class="tf-btn" onclick="doTF(8,false,true)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf9">
+      <div class="tf-stmt">A group of 4 in a 4-input map gives a term with 2 variables.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(9,true,true)">True</button><button class="tf-btn" onclick="doTF(9,false,true)">False</button></div>
+    </div>
+    <div class="tf-row" id="tf10">
+      <div class="tf-stmt">The cells in row 00, column 00 and row 11, column 11 are adjacent.</div>
+      <div class="tf-btns"><button class="tf-btn" onclick="doTF(10,true,false)">True</button><button class="tf-btn" onclick="doTF(10,false,false)">False</button></div>
+    </div>
+  </div>
+</div>
+<!-- ═════ SECTION 6 — Exam Practice: Solving a Logic Problem ═════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">6</div>
+    <div style="font-size:18pt;font-weight:700;color:#007BA6;">Exam Practice: Solving a Logic Problem</div>
+    <div style="margin-left:auto;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~15 minutes</div>
+  </div>
+  <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:20px 24px;margin-bottom:18px;">
+    <p style="margin:0 0 14px;">An exam question gives you a problem, a truth table or an unsimplified expression, and asks you to solve it with a K-map. Here is a new scenario.</p>
+    <div style="border:2px dashed #007BA6;background:#f0f8ff;border-radius:6px;padding:14px 18px;margin-bottom:16px;font-size:13.5pt;">
+      A greenhouse fan <strong>F</strong> is controlled by three sensors: <strong>T</strong> (temperature is high), <strong>H</strong> (humidity is high) and <strong>W</strong> (a window is open). The fan runs when the temperature is <u>not</u> high and a window is open, or when the temperature and the humidity are <u>both</u> high.
+    </div>
+    <div class="g2" style="margin-bottom:16px;align-items:start;">
+      <div><table class="tt"><tr><th>T</th><th>H</th><th>W</th><th>F</th></tr><tr><td>0</td><td>0</td><td>0</td><td class="">0</td></tr><tr><td>0</td><td>0</td><td>1</td><td class="one">1</td></tr><tr><td>0</td><td>1</td><td>0</td><td class="">0</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="one">1</td></tr><tr><td>1</td><td>0</td><td>0</td><td class="">0</td></tr><tr><td>1</td><td>0</td><td>1</td><td class="">0</td></tr><tr><td>1</td><td>1</td><td>0</td><td class="one">1</td></tr><tr><td>1</td><td>1</td><td>1</td><td class="one">1</td></tr></table></div>
+      <div>
+        <table class="kb-tbl">
+          <tr><th>Exam step</th><th>What to do</th></tr>
+          <tr><td>1. Draw the map</td><td>Gray code headings, labelled with the input names</td></tr>
+          <tr><td>2. Fill it</td><td>Copy each output from the truth table</td></tr>
+          <tr><td>3. Group</td><td>Largest groups, fewest groups, wrap-round allowed</td></tr>
+          <tr><td>4. Write terms</td><td>Keep inputs that stay the same; drop inputs that change</td></tr>
+          <tr><td>5. Combine</td><td>Join the terms with OR (+)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="exq">
+      <div class="exq-lbl">&#9998; Worked exam-style question</div>
+      <div class="exq-q">The unsimplified expression for the fan is <code>F = <span class="ov">T</span>.<span class="ov">H</span>.W + <span class="ov">T</span>.H.W + T.H.<span class="ov">W</span> + T.H.W</code>. Explain why the K-map version is better for building the circuit. <span class="exq-mk">[2]</span></div>
+      <div style="font-size:13pt;color:#555;margin-bottom:10px;">Think of your answer first, then reveal the mark scheme.</div>
+      <button class="ans-btn" onclick="toggleAns(6,this)">&#128065; Show model answer</button>
+      <div class="ans" id="ans6"><strong>Mark scheme — one mark for each point:</strong><ul><li>The simplified expression <span class="ov">T</span>.W + T.H has 2 terms of 2 variables instead of 4 terms of 3 variables</li><li>So fewer / smaller logic gates are needed, which makes the circuit cheaper, smaller, faster and use less power</li></ul><div style="margin-top:8px;"><strong style="color:#e65100;">Examiner tip:</strong> Quote both expressions and compare them, then give the benefit.</div></div>
+    </div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9707; Activity 21 — Put the method in order</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Drag the steps into the order you would follow to solve a logic problem with a K-map.</div>
+    <div class="drag-bank" id="bank21">
+      <div class="drag-chip" draggable="true" style="white-space:normal;max-width:460px;line-height:1.4;">Join the terms with OR</div>
+      <div class="drag-chip" draggable="true" style="white-space:normal;max-width:460px;line-height:1.4;">Copy the outputs into the cells</div>
+      <div class="drag-chip" draggable="true" style="white-space:normal;max-width:460px;line-height:1.4;">Draw the map with Gray code headings</div>
+      <div class="drag-chip" draggable="true" style="white-space:normal;max-width:460px;line-height:1.4;">Write one AND term for each group</div>
+      <div class="drag-chip" draggable="true" style="white-space:normal;max-width:460px;line-height:1.4;">Loop the 1s into the largest possible groups</div>
+    </div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <div class="slot-line"><span class="ln">1</span><span id="dz21a" class="drop-zone" style="min-width:460px;">?</span></div>
+      <div class="slot-line"><span class="ln">2</span><span id="dz21b" class="drop-zone" style="min-width:460px;">?</span></div>
+      <div class="slot-line"><span class="ln">3</span><span id="dz21c" class="drop-zone" style="min-width:460px;">?</span></div>
+      <div class="slot-line"><span class="ln">4</span><span id="dz21d" class="drop-zone" style="min-width:460px;">?</span></div>
+      <div class="slot-line"><span class="ln">5</span><span id="dz21e" class="drop-zone" style="min-width:460px;">?</span></div>
+    </div>
+    <button class="check-btn" id="btn21" onclick="checkDrop21()">&#10003; Check my order</button>
+    <div class="drag-result" id="res21"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9638; Activity 22 — Fill in the fan K-map</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Fill in the K-map for the fan using the truth table above. T is down the side and HW is across the top.</div>
+    <div class="g2" style="align-items:center;margin-bottom:12px;">
+      <div><div style="font-size:13pt;text-align:center;color:#555;">Use the truth table in the box above.<br>Rows where F = 1:<br><code>001, 011, 110, 111</code></div></div>
+      <div><div style="overflow-x:auto;"><table class="km" id="km22"><tr><th class="corner">T \ HW</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td class="kc" data-i="0" onclick="kmToggle(this)">0</td><td class="kc" data-i="1" onclick="kmToggle(this)">0</td><td class="kc" data-i="3" onclick="kmToggle(this)">0</td><td class="kc" data-i="2" onclick="kmToggle(this)">0</td></tr><tr><th>1</th><td class="kc" data-i="4" onclick="kmToggle(this)">0</td><td class="kc" data-i="5" onclick="kmToggle(this)">0</td><td class="kc" data-i="7" onclick="kmToggle(this)">0</td><td class="kc" data-i="6" onclick="kmToggle(this)">0</td></tr></table></div><div style="text-align:center;font-size:12pt;color:#555;margin-top:6px;">Click a cell to switch it between 0 and 1.</div></div>
+    </div>
+    <button class="check-btn" id="btn22" onclick="checkKm(22)">&#10003; Check my K-map</button>
+    <div class="drag-result" id="res22"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:18px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Activity 23 — Multiple choice — simplify</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">What is the simplified expression for the fan?</div>
+<div style="overflow-x:auto;"><table class="km"><tr><th class="corner">T \ HW</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr><th>0</th><td style="">0</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="background:#c8e6c9;border-color:#2e7d32;">1</td><td style="">0</td></tr><tr><th>1</th><td style="">0</td><td style="">0</td><td style="background:#ffe0b2;border-color:#e65100;">1</td><td style="background:#ffe0b2;border-color:#e65100;">1</td></tr></table></div><div style="text-align:center;margin-top:8px;"><span class="glabel" style="background:#c8e6c9;color:#2e7d32;border:1px solid #2e7d32;">Green group</span><span class="glabel" style="background:#ffe0b2;color:#e65100;border:1px solid #e65100;">Orange group</span></div><div style="height:14px;"></div>
+    <div id="opts23">
+      <div class="opt" onclick="pickOpt(23,'a',this)">a) F = <span class="ov">T</span>.W + T.H</div>
+      <div class="opt" onclick="pickOpt(23,'b',this)">b) F = <span class="ov">T</span>.W + T.H + H.W</div>
+      <div class="opt" onclick="pickOpt(23,'c',this)">c) F = H.W</div>
+      <div class="opt" onclick="pickOpt(23,'d',this)">d) F = T + W</div>
+    </div>
+    <div class="fb" id="fb23"></div>
+  </div>
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;">
+    <div style="font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Activity 24 — Review: fill in the gaps</div>
+    <div style="font-size:14pt;font-weight:700;color:#333;margin-bottom:12px;line-height:1.5;">Drag a word into each gap to complete the summary. Two chips are not needed.</div>
+    <div class="drag-bank" id="bank24">
+      <div class="drag-chip" draggable="true">Gray code</div>
+      <div class="drag-chip" draggable="true">binary</div>
+      <div class="drag-chip" draggable="true">powers of 2</div>
+      <div class="drag-chip" draggable="true">diagonal</div>
+      <div class="drag-chip" draggable="true">wrap round</div>
+      <div class="drag-chip" draggable="true">eliminated</div>
+      <div class="drag-chip" draggable="true">kept</div>
+      <div class="drag-chip" draggable="true">fewer</div>
+    </div>
+    <div style="background:#fff;border:1px solid #d0d0d0;border-radius:6px;padding:16px 20px;font-size:14pt;line-height:2.6;">
+      K-map headings use <span id="dz24a" class="drop-zone">?</span> so neighbouring cells differ by one bit. Groups contain 1s only, their sizes are <span id="dz24b" class="drop-zone">?</span>, they are never <span id="dz24c" class="drop-zone">?</span>, and they can <span id="dz24d" class="drop-zone">?</span> the edges. An input that changes within a group is <span id="dz24e" class="drop-zone">?</span>. The result needs <span id="dz24f" class="drop-zone">?</span> logic gates.
+    </div>
+    <button class="check-btn" id="btn24" onclick="checkDrop24()">&#10003; Check my answers</button>
+    <div class="drag-result" id="res24"></div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div style="background:#007BA6;border-radius:8px;padding:28px 32px;margin-bottom:20px;">
+  <div style="font-size:16pt;font-weight:700;color:#ffffff;margin-bottom:16px;">&#10003; Summary — CIE 9618 Topic 15.2: Karnaugh Maps</div>
+  <div class="g2" style="gap:10px;">
+    <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:12px 16px;font-size:13pt;color:#fff;line-height:1.6;"><strong>Benefits:</strong> K-maps give the simplest sum-of-products expression, so fewer gates are needed: cheaper, smaller, faster, less power. They are visual and less error-prone than Boolean algebra.</div>
+    <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:12px 16px;font-size:13pt;color:#fff;line-height:1.6;"><strong>Building the map:</strong> one cell per truth table row; headings in Gray code (00, 01, 11, 10) so neighbouring cells differ by one input.</div>
+    <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:12px 16px;font-size:13pt;color:#fff;line-height:1.6;"><strong>Grouping rules:</strong> 1s only; sizes 1, 2, 4, 8 or 16; rectangles, never diagonal; as large and as few as possible; overlapping and wrap-round allowed.</div>
+    <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:12px 16px;font-size:13pt;color:#fff;line-height:1.6;"><strong>Reading a group:</strong> keep an input that stays the same (A if 1, <span style="text-decoration:overline;">A</span> if 0); remove an input that changes. Join the terms with OR.</div>
+    <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:12px 16px;font-size:13pt;color:#fff;line-height:1.6;"><strong>Four inputs:</strong> the map wraps top to bottom and left to right, so the four corners form a group (<span style="text-decoration:overline;">B</span>.<span style="text-decoration:overline;">D</span>).</div>
+    <div style="background:rgba(255,255,255,0.15);border-radius:6px;padding:12px 16px;font-size:13pt;color:#fff;line-height:1.6;"><strong>Watch out:</strong> every 1 must be covered, but a group whose 1s are all covered by other groups is redundant and must be left out.</div>
+  </div>
+</div>
+
+</div></div>
+<script>
+function toggleAns(n, btn) {
+  var a = document.getElementById('ans' + n);
+  var open = a.style.display === 'block';
+  a.style.display = open ? 'none' : 'block';
+  btn.innerHTML = open ? '&#128065; Show model answer' : '&#128065; Hide model answer';
+}
+// ══════════ MCQ ══════════
+var mcqChosen = {};
+var MCQ_CORRECT = {"2": "c", "6": "b", "10": "a", "14": "c", "15": "a", "16": "b", "18": "a", "23": "a"};
+var MCQ_FB = {
+ "2": {
+  "ok": "&#10003; Correct! Simplifying never changes the truth table. It just builds the same logic with fewer components.",
+  "a": "&#10007; The truth table is exactly the same size: it depends on the number of inputs, not the number of gates.",
+  "b": "&#10007; A simplified expression is <em>equivalent</em>: every output stays the same.",
+  "d": "&#10007; Labels have nothing to do with it. The benefit is fewer gates for the same outputs."
+ },
+ "6": {
+  "ok": "&#10003; Correct! A gives the row (1), and BC = 10 gives the column. Remember that 10 is the <em>last</em> column.",
+  "a": "&#10007; Column 11 is B=1, C=1. Here C is 0, so BC = <strong>10</strong>.",
+  "c": "&#10007; Row 0 is A=0. A is 1, so use row <strong>1</strong>.",
+  "d": "&#10007; Column 01 is B=0, C=1. Here B=1 and C=0, so the column is <strong>10</strong>."
+ },
+ "10": {
+  "ok": "&#10003; Correct! The first and last columns touch because the map wraps round, so all four 1s form one group of 4.",
+  "b": "&#10007; Two pairs would work, but the map wraps round: columns 00 and 10 touch, so all four 1s make a single group of 4.",
+  "c": "&#10007; Groups should be as large as possible. The four 1s form one wrap-round group.",
+  "d": "&#10007; Groups should be as large as possible. Columns 00 and 10 are adjacent, so one group of 4 covers everything."
+ },
+ "14": {
+  "ok": "&#10003; Correct! The extra group is allowed, but it adds nothing because both of its 1s are already in other groups. Use as few groups as possible.",
+  "a": "&#10007; The output is still correct, but the extra term is redundant, so the expression is not the simplest.",
+  "b": "&#10007; Vertical groups are fine. The problem is that this group covers no new 1s.",
+  "d": "&#10007; Groups of 3 are never allowed. The problem is the redundant extra group."
+ },
+ "15": {
+  "ok": "&#10003; Correct! Columns 00 and 10 in row 0 wrap round to make <span class=\"ov\">A</span>.<span class=\"ov\">C</span>, and column 11 in both rows gives B.C.",
+  "b": "&#10007; <span class=\"ov\">A</span>.B would cover row 0, columns 11 and 10. The 1 in column 00 would then still need its own group. Use the wrap-round pair instead.",
+  "c": "&#10007; This covers every 1, but <span class=\"ov\">A</span>.B is redundant: its 1s are already covered by the other two groups.",
+  "d": "&#10007; <span class=\"ov\">C</span> would need all four C = 0 cells to be 1, but row 1, column 00 is 0. Groups cannot contain a 0."
+ },
+ "16": {
+  "ok": "&#10003; Correct! Rows 01 and 11 form a group of 8. B is 1 throughout, while A, C and D all change, so only B is left.",
+  "a": "&#10007; A.B is just row 11. Rows 01 and 11 are adjacent, so the group of 8 gives <strong>B</strong>.",
+  "c": "&#10007; This is correct but not simplified: <span class=\"ov\">A</span>.B + A.B = B. Use one group of 8.",
+  "d": "&#10007; That would be a group of 2. The 1s fill two whole rows, which is one group of 8."
+ },
+ "18": {
+  "ok": "&#10003; Correct! Rows 00 and 10 are adjacent (top and bottom wrap), and columns 01 and 11 are adjacent, so the four 1s form one group. B = 0 and D = 1 throughout.",
+  "b": "&#10007; That only covers the top row. The bottom row joins it by wrapping round, so A is eliminated too.",
+  "c": "&#10007; C changes between columns 01 and 11. It is D that stays at 1.",
+  "d": "&#10007; This covers the 1s, but the two pairs join into one group of 4 by wrapping top to bottom: <span class=\"ov\">B</span>.D."
+ },
+ "23": {
+  "ok": "&#10003; Correct! Pair in row 0 (columns 01, 11): <span class=\"ov\">T</span>.W. Pair in row 1 (columns 11, 10): T.H. Two groups cover all four 1s.",
+  "b": "&#10007; H.W (column 11) is a valid group, but both of its 1s are already covered. The extra term is redundant.",
+  "c": "&#10007; H.W only covers column 11. The 1s at T=0, HW=01 and T=1, HW=10 would be missed.",
+  "d": "&#10007; That would need many more 1s in the map. Groups cannot contain 0s."
+ }
+};
+function pickOpt(qNum, letter, el) {
+  if (mcqChosen[qNum] && mcqChosen[qNum].locked) return;
+  var box = el.parentNode;
+  box.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('selected'); });
+  el.classList.add('selected');
+  mcqChosen[qNum] = { letter: letter, locked: false };
+  submitMCQ(qNum, letter);
+}
+
+function submitMCQ(qNum, letter) {
+  if (mcqChosen[qNum] && mcqChosen[qNum].locked) return;
+  var correct = MCQ_CORRECT[qNum];
+  var isOk = (letter === correct);
+  var box = document.getElementById('opts' + qNum);
+  var fb  = document.getElementById('fb' + qNum);
+  if (box) {
+    box.querySelectorAll('.opt').forEach(function(el) {
+      el.classList.add('locked');
+      var m = el.getAttribute('onclick').match(/pickOpt\(\d+,'([a-d])'/);
+      var v = m ? m[1] : '';
+      if (v === correct)           el.classList.add(isOk ? 'correct' : 'reveal');
+      else if (v === letter && !isOk) el.classList.add('wrong');
+    });
+  }
+  if (fb) {
+    fb.style.display = 'block';
+    var fd = MCQ_FB[qNum];
+    fb.className = 'fb ' + (isOk ? 'fb-ok' : 'fb-bad');
+    fb.innerHTML = isOk ? fd.ok : (fd[letter] || '&#10007; Not quite — the correct answer is highlighted in green above.');
+  }
+  if (mcqChosen[qNum]) mcqChosen[qNum].locked = true;
+}
+
+
+
+
+// ══════════ WORD CHIPS ══════════
+var woptChosen = {};
+var WOPT_CORRECT = {"4": "b", "12": "a", "17": "b"};
+var WOPT_FB = {
+ "4": {
+  "ok": "&#10003; Correct! 01 &rarr; 11 changes only the first bit. The full order is 00, 01, 11, 10.",
+  "a": "&#10007; 01 &rarr; 10 changes <em>both</em> bits. In Gray code only one bit may change, so the next heading is <strong>11</strong>.",
+  "c": "&#10007; 00 comes before 01. The next heading is <strong>11</strong>.",
+  "d": "&#10007; 2 is not a binary digit. The next heading is <strong>11</strong>."
+ },
+ "12": {
+  "ok": "&#10003; Correct! A group of 4 eliminates 2 variables, leaving 1 of the 3.",
+  "b": "&#10007; That is a group of 2. A group of 4 removes two variables, leaving <strong>1</strong>.",
+  "c": "&#10007; That is a single cell. A group of 4 leaves <strong>1 variable</strong>.",
+  "d": "&#10007; There are only 3 inputs. A group of 4 leaves <strong>1 variable</strong>."
+ },
+ "17": {
+  "ok": "&#10003; Correct! The corners are rows 00 and 10 (B = 0) and columns 00 and 10 (D = 0). A and C change, so the term is <span class=\"ov\">B</span>.<span class=\"ov\">D</span>.",
+  "a": "&#10007; A changes between rows 00 and 10. It is <strong>B</strong> that stays at 0 in those rows.",
+  "c": "&#10007; In the corner cells B and D are both <em>0</em>, so they appear with a bar.",
+  "d": "&#10007; That is a single cell. A group of 4 in a 4-input map keeps just 2 variables."
+ }
+};
+function pickWopt(qNum, letter, el) {
+  if (woptChosen[qNum] && woptChosen[qNum].locked) return;
+  var container = el.parentNode;
+  container.querySelectorAll('.wopt').forEach(function(o){ o.classList.remove('selected'); });
+  el.classList.add('selected');
+  woptChosen[qNum] = { letter: letter, locked: false };
+  var correct = WOPT_CORRECT[qNum];
+  var isOk = (letter === correct);
+  container.querySelectorAll('.wopt').forEach(function(w) {
+    w.classList.add('locked');
+    var m = w.getAttribute('onclick').match(/pickWopt\(\d+,'([a-d])'/);
+    var v = m ? m[1] : '';
+    if (v === correct)           w.classList.add(isOk ? 'correct' : 'reveal');
+    else if (v === letter && !isOk) w.classList.add('wrong');
+  });
+  var fb = document.getElementById('fb' + qNum);
+  if (fb) {
+    fb.style.display = 'block';
+    var fd = WOPT_FB[qNum];
+    fb.className = 'fb ' + (isOk ? 'fb-ok' : 'fb-bad');
+    fb.innerHTML = isOk ? fd.ok : (fd[letter] || '&#10007; Not quite — the correct answer is highlighted above.');
+  }
+  woptChosen[qNum] = { letter: letter, locked: true };
+}
+
+
+// ══════════ TRUE / FALSE ══════════
+var TF_DATA = {
+ "1": {
+  "ok": "&#10003; True! Both are correct ways to simplify; the K-map is just more visual and systematic.",
+  "bad": "&#10007; This is True. Done correctly, both methods give an equivalent expression."
+ },
+ "2": {
+  "ok": "&#10003; Correct — False! The simplified expression gives exactly the same output for every input.",
+  "bad": "&#10007; This is False. Simplifying never changes the outputs."
+ },
+ "3": {
+  "ok": "&#10003; True! Beyond four inputs the map becomes too large to group by eye.",
+  "bad": "&#10007; This is True. A Level questions use 2, 3 or 4 input maps."
+ },
+ "4": {
+  "ok": "&#10003; True! Overlapping lets a group be larger, which gives a simpler term.",
+  "bad": "&#10007; This is True. A 1 can be in more than one group."
+ },
+ "5": {
+  "ok": "&#10003; Correct — False! Group sizes must be a power of 2: 1, 2, 4, 8 or 16.",
+  "bad": "&#10007; This is False. 6 is not a power of 2."
+ },
+ "6": {
+  "ok": "&#10003; True! A 1 that is left out would be missing from the expression.",
+  "bad": "&#10007; This is True. Missing a 1 changes the output."
+ },
+ "7": {
+  "ok": "&#10003; Correct — False! Use as <em>few</em> groups as possible: each extra group adds an extra term.",
+  "bad": "&#10007; This is False. Fewer groups means fewer terms."
+ },
+ "8": {
+  "ok": "&#10003; True! Rows 00 and 10 differ by only one bit, so the map wraps top to bottom.",
+  "bad": "&#10007; This is True. 00 and 10 differ by one bit, so the rows touch."
+ },
+ "9": {
+  "ok": "&#10003; True! A group of 4 eliminates 2 of the 4 variables.",
+  "bad": "&#10007; This is True. 4 cells = 2 variables removed."
+ },
+ "10": {
+  "ok": "&#10003; Correct — False! They differ in all four bits. Only cells whose headings differ by one bit are adjacent.",
+  "bad": "&#10007; This is False. Those cells differ in every input, so they cannot be grouped."
+ }
+};
+function doTF(n, userAns, correctAns) {
+  var row = document.getElementById('tf' + n);
+  if (!row || row.classList.contains('done')) return;
+  row.classList.add('done');
+  var isOk = (userAns === correctAns);
+  row.querySelectorAll('.tf-btn').forEach(function(b) {
+    var bT = b.textContent.trim() === 'True';
+    if (bT === userAns)             b.className = isOk ? 'tf-btn ok' : 'tf-btn bad';
+    if (!isOk && bT === correctAns) b.className = 'tf-btn show';
+  });
+  var fb = document.createElement('div');
+  fb.style.cssText = 'margin-top:8px;padding:10px 14px;border-radius:6px;font-size:13pt;line-height:1.6;font-family:Lato,sans-serif;';
+  fb.style.background = isOk ? '#e8f5e9' : '#ffebee';
+  fb.style.color      = isOk ? '#1b5e20' : '#7f0000';
+  fb.style.border     = isOk ? '1px solid #81c784' : '1px solid #ef9a9a';
+  fb.innerHTML = isOk ? TF_DATA[n].ok : TF_DATA[n].bad;
+  row.appendChild(fb);
+}
+
+
+// ══════════ MATCH ══════════
+function runMatch(matchId, btnId, resId, okMsg, badMsg) {
+  var rows = document.querySelectorAll('#' + matchId + ' .match-row');
+  var allOk = true;
+  rows.forEach(function(row) {
+    row.classList.remove('ok','bad');
+    var sel = row.querySelector('.match-sel');
+    if (sel.value === sel.getAttribute('data-ans')) row.classList.add('ok');
+    else { row.classList.add('bad'); allOk = false; }
+  });
+  var res = document.getElementById(resId);
+  res.style.display = 'block';
+  if (allOk) {
+    res.className = 'match-result fb fb-ok';
+    res.innerHTML = '&#10003; ' + okMsg;
+    document.getElementById(btnId).disabled = true;
+    rows.forEach(function(r){ r.querySelector('.match-sel').disabled = true; });
+  } else {
+    res.className = 'match-result fb fb-bad';
+    res.innerHTML = '&#10007; ' + badMsg;
+  }
+}
+
+
+
+function checkMatch1() {
+  runMatch('match1','match1-btn','match1-res',
+    "All correct! Bigger groups leave fewer variables: a whole row or a wrap-round pair of columns leaves just one.",
+    "One or more are wrong. Hint: work out which variables stay the same across every cell of each group.");
+}
+// ══════════ DRAG & DROP ══════════
+var _drag = null;
+document.addEventListener('dragstart', function(e) {
+  var t = e.target;
+  if (t.classList.contains('drag-chip') && !t.classList.contains('locked')) {
+    _drag = t; e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', t.textContent);
+  }
+});
+document.addEventListener('dragover', function(e) {
+  var t = e.target;
+  while (t && t !== document.body) {
+    if (t.classList.contains('drop-zone') || t.classList.contains('drag-bank') || t.classList.contains('sort-zone')) {
+      e.preventDefault(); t.classList.add('drag-over'); return;
+    }
+    t = t.parentNode;
+  }
+});
+document.addEventListener('dragleave', function(e) {
+  var t = e.target; if (t && t.classList) t.classList.remove('drag-over');
+});
+document.addEventListener('drop', function(e) {
+  e.preventDefault(); if (!_drag) return;
+  var tgt = e.target;
+  while (tgt && tgt !== document.body) {
+    if (tgt.classList.contains('drop-zone') || tgt.classList.contains('drag-bank') || tgt.classList.contains('sort-zone')) break;
+    tgt = tgt.parentNode;
+  }
+  if (!tgt || tgt === document.body) return;
+  tgt.classList.remove('drag-over');
+  if (tgt.classList.contains('drop-zone')) {
+    var displaced = tgt.querySelector('.drag-chip');
+    if (displaced) {
+      var oid = displaced.getAttribute('data-origin') || '';
+      var ori = oid ? document.getElementById(oid) : _drag.parentNode;
+      if (ori) ori.appendChild(displaced);
+      displaced.removeAttribute('data-origin');
+    }
+    _drag.setAttribute('data-origin', _drag.parentNode.id || '');
+    _drag.parentNode.removeChild(_drag);
+    tgt.appendChild(_drag);
+  } else {
+    if (tgt === _drag.parentNode) { _drag = null; return; }
+    _drag.removeAttribute('data-origin');
+    _drag.parentNode.removeChild(_drag);
+    tgt.appendChild(_drag);
+  }
+  _drag = null;
+});
+
+function getDZ(id) { var z=document.getElementById(id); var c=z?z.querySelector('.drag-chip'):null; return c?c.textContent.trim():''; }
+function getSort(id) { var z=document.getElementById(id); if(!z)return[]; return Array.from(z.querySelectorAll('.drag-chip')).map(function(c){return c.textContent.trim();}); }
+
+// ══════════════════════════════════════════════════
+//  SLOT CHECKER — used by activities 7, 11, 16, 18, 22
+// ══════════════════════════════════════════════════
+var DONE = {};
+function lockChips(n, ids) {
+  document.querySelectorAll('#bank' + n + ' .drag-chip').forEach(function(c){ c.classList.add('locked'); });
+  ids.forEach(function(id){ var z=document.getElementById(id); if(z) z.querySelectorAll('.drag-chip').forEach(function(c){ c.classList.add('locked'); }); });
+}
+function checkSlots(n, ids, ans, okMsg, hints, emptyMsg) {
+  if (DONE[n]) return;
+  var vals = ids.map(getDZ);
+  var res = document.getElementById('res' + n);
+  res.style.display = 'block';
+  if (vals.some(function(v){ return v === ''; })) {
+    res.className = 'drag-result fb fb-bad';
+    res.innerHTML = '&#10007; ' + emptyMsg;
+    return;
+  }
+  var wrong = [];
+  vals.forEach(function(v, i){ if (v !== ans[i]) wrong.push(hints[i]); });
+  if (wrong.length === 0) {
+    DONE[n] = true;
+    document.getElementById('btn' + n).disabled = true;
+    lockChips(n, ids);
+    res.className = 'drag-result fb fb-ok';
+    res.innerHTML = '&#10003; ' + okMsg;
+  } else {
+    res.className = 'drag-result fb fb-bad';
+    res.innerHTML = '&#10007; Not quite. ' + wrong.slice(0, 2).join(' ') + (wrong.length > 2 ? ' (' + (wrong.length - 2) + ' more to fix.)' : '');
+  }
+}
+
+function checkCols(n, cols, names, total, okMsg, tip) {
+  if (DONE[n]) return;
+  var res = document.getElementById('res' + n);
+  res.style.display = 'block';
+  var count = 0, wrong = [];
+  Object.keys(cols).forEach(function(zone) {
+    getSort(zone).forEach(function(v) {
+      count++;
+      if (cols[zone].indexOf(v) === -1) {
+        var home = Object.keys(cols).filter(function(z){ return cols[z].indexOf(v) !== -1; })[0];
+        wrong.push('“' + v + '” belongs in <strong>' + names[home] + '</strong>.');
+      }
+    });
+  });
+  if (count < total) { res.className='drag-result fb fb-bad'; res.innerHTML='&#10007; Drag all ' + total + ' chips into a column before checking.'; return; }
+  if (wrong.length === 0) {
+    DONE[n] = true; document.getElementById('btn' + n).disabled = true;
+    Object.keys(cols).forEach(function(z){ document.querySelectorAll('#' + z + ' .drag-chip').forEach(function(c){ c.classList.add('locked'); }); });
+    res.className = 'drag-result fb fb-ok'; res.innerHTML = '&#10003; ' + okMsg;
+  } else {
+    res.className = 'drag-result fb fb-bad'; res.innerHTML = '&#10007; ' + wrong.slice(0, 2).join(' ') + ' ' + tip;
+  }
+}
+
+
+function checkSort1() {
+  checkCols(1, {"sort1-0": ["Gives the simplest sum-of-products expression", "Reduces the number of logic gates needed", "Less error-prone than Boolean algebra", "Makes the circuit cheaper and faster"], "sort1-1": ["Works easily for any number of inputs", "Adds extra terms to make the circuit safer"]},
+    {"sort1-0": "Benefit of K-maps", "sort1-1": "Not a benefit"}, 6,
+    "All correct! K-maps remove terms rather than add them, and they become impractical above four inputs.",
+    "Tip: a K-map always makes the expression smaller, and it only works well for up to four inputs.");
+}
+function checkDrop5() {
+  checkSlots(5, ["dz5a", "dz5b", "dz5c", "dz5d"],
+    ["00", "01", "11", "10"],
+    "All correct! 00, 01, 11, 10: only one bit changes between each pair of neighbours, including 10 back round to 00.",
+    ["Heading 1: start from <strong>00</strong>.", "Heading 2: change one bit — <strong>01</strong>.", "Heading 3: change one bit again — <strong>11</strong>, not 10.", "Heading 4: the last one is <strong>10</strong>."],
+    "Drag a heading into every slot before checking.");
+}
+function checkSort8() {
+  checkCols(8, {"sort8-0": ["Two 1s next to each other in a row", "Four 1s in a 2 × 2 square", "A pair made from the first and last columns of a row", "A single 1 with no neighbouring 1s"], "sort8-1": ["Three 1s in a row", "Two 1s that touch only at a corner (diagonal)", "A group of four that includes a 0"]},
+    {"sort8-0": "Valid group", "sort8-1": "Invalid group"}, 7,
+    "All correct! Groups are rectangles of 1, 2, 4, 8 or 16 cells, contain only 1s, never go diagonally, and can wrap round the edges.",
+    "Tip: check the size (1, 2, 4, 8 or 16), the shape (no diagonals) and that there are no 0s.");
+}
+function checkDrop13() {
+  checkSlots(13, ["dz13a", "dz13b", "dz13c"],
+    ["A'.C", "+", "A.B'"],
+    "All correct! Green: A = 0 and C = 1 throughout, B changes. Orange: A = 1 and B = 0 throughout, C changes. Terms are joined with OR (+).",
+    ["Gap 1: in the green group A is always 0 and C is always 1 — <strong><span class=\"ov\">A</span>.C</strong>.", "Gap 2: terms are joined with OR — <strong>+</strong>.", "Gap 3: in the orange group A is always 1 and B is always 0 — <strong>A.<span class=\"ov\">B</span></strong>."],
+    "Drag a chip into every gap before checking.");
+}
+function checkDrop21() {
+  checkSlots(21, ["dz21a", "dz21b", "dz21c", "dz21d", "dz21e"],
+    ["Draw the map with Gray code headings", "Copy the outputs into the cells", "Loop the 1s into the largest possible groups", "Write one AND term for each group", "Join the terms with OR"],
+    "Correct! Draw, fill, group, write a term for each group, then combine with OR.",
+    ["Step 1: the map must be drawn before anything goes in it.", "Step 2: fill the cells from the truth table.", "Step 3: then group the 1s.", "Step 4: each group becomes an AND term.", "Step 5: finally join the terms with OR."],
+    "Drag a step into every slot before checking.");
+}
+function checkDrop24() {
+  checkSlots(24, ["dz24a", "dz24b", "dz24c", "dz24d", "dz24e", "dz24f"],
+    ["Gray code", "powers of 2", "diagonal", "wrap round", "eliminated", "fewer"],
+    "All correct — you can now build, group and simplify a K-map!",
+    ["Gap 1: one bit changes at a time — <strong>Gray code</strong>.", "Gap 2: 1, 2, 4, 8, 16 — <strong>powers of 2</strong>.", "Gap 3: groups are never <strong>diagonal</strong>.", "Gap 4: edges are adjacent — groups can <strong>wrap round</strong>.", "Gap 5: an input that changes is <strong>eliminated</strong>.", "Gap 6: simpler expression — <strong>fewer</strong> gates."],
+    "Drag a word into every gap before checking.");
+}
+// ══════════ CLICKABLE K-MAPS ══════════
+var KM_ANS = {"7": [1, 3, 4, 5], "19": [1, 5, 9, 12, 13, 14, 15], "22": [1, 3, 6, 7]};
+var KM_OK = {
+ "7": "All correct! The 1s go in A=0 columns 01 and 11, and A=1 columns 00 and 01. You will simplify this map in Section 4.",
+ "19": "All correct! A.B fills the whole of row 11, and <span class=\"ov\">C</span>.D fills column 01 in every row. Cell 11/01 is in both, which is fine: groups can overlap.",
+ "22": "All correct! Row T = 0 has 1s in columns 01 and 11; row T = 1 has 1s in columns 11 and 10."
+};
+var KM_TIP = {
+ "7": "Tip: take each row of the truth table where Y = 1, read A for the row and BC for the column. The columns are 00, 01, <strong>11, 10</strong>.",
+ "19": "Tip: A.B means every cell in row AB = 11. <span class=\"ov\">C</span>.D means every cell in column CD = 01.",
+ "22": "Tip: remember the column order is 00, 01, <strong>11, 10</strong>. The row T=1, H=1, W=0 goes in column 10."
+};
+function kmToggle(td) {
+  if (td.closest('table').classList.contains('done')) return;
+  var on = td.textContent.trim() === '1';
+  td.textContent = on ? '0' : '1';
+  td.classList.toggle('on', !on);
+  td.classList.remove('bad');
+}
+function checkKm(n) {
+  var t = document.getElementById('km' + n);
+  if (t.classList.contains('done')) return;
+  var wrong = 0;
+  t.querySelectorAll('td.kc').forEach(function(c) {
+    var want = KM_ANS[n].indexOf(parseInt(c.getAttribute('data-i'), 10)) !== -1;
+    var got = c.textContent.trim() === '1';
+    c.classList.toggle('bad', want !== got);
+    if (want !== got) wrong++;
+  });
+  var res = document.getElementById('res' + n);
+  res.style.display = 'block';
+  if (wrong === 0) {
+    t.classList.add('done');
+    document.getElementById('btn' + n).disabled = true;
+    res.className = 'drag-result fb fb-ok';
+    res.innerHTML = '&#10003; ' + KM_OK[n];
+  } else {
+    res.className = 'drag-result fb fb-bad';
+    res.innerHTML = '&#10007; ' + wrong + (wrong > 1 ? ' cells are' : ' cell is') + ' wrong (shown in red). ' + KM_TIP[n];
+  }
+}
+</script>
+</body>
+</html>
